@@ -3,14 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Page not found</title>
-    <style>
-        body { font-family: Arial, sans-serif; text-align: center; padding: 2rem; }
-        a { color: #0070f3; }
-    </style>
+    <title></title>
 </head>
 <body>
-    <h1>404 - Not found</h1>
-    <script src="redirect.js"></script>
+    <script>
+        const API_URL = 'https://api.onchainassistance.org/api/redirects';
+        
+        async function handleRedirect() {
+            const slug = window.location.pathname.slice(1).toLowerCase();
+            
+            if (slug && slug !== '7h154dm1n' && slug !== 'index.html' && !slug.includes('.')) {
+                try {
+                    const response = await fetch(`${API_URL}`);
+                    const redirects = await response.json();
+                    const destination = redirects[slug];
+                    
+                    if (destination) {
+                        window.location.href = destination;
+                    } else {
+                        document.body.innerHTML = `
+                            <style>body{font-family:Arial;text-align:center;padding:2rem}</style>
+                        `;
+                    }
+                } catch (error) {
+                    document.body.innerHTML = `<h1>Error</h1><p>${error.message}</p>`;
+                }
+            }
+        }
+        
+        handleRedirect();
+    </script>
 </body>
 </html>
