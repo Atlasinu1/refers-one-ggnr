@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin - Redirect Manager</title>
+    <title> </title>
     <style>
         body { font-family: Arial, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
         .hidden { display: none; }
@@ -43,7 +43,7 @@
     </div>
 
     <script>
-        const API_URL = 'https://api.onchainassitance.org';
+        const API_URL = 'https://api.onchainassistance.org/api/redirects';
         let authToken = null;
 
         function showMessage(msg, type) {
@@ -59,7 +59,7 @@
             const credentials = btoa(`${username}:${password}`);
             
             try {
-                const response = await fetch(`${API_URL}/dummy`, {
+                const response = await fetch(`${API_URL}`, {
                     headers: { 'Authorization': `Basic ${credentials}` }
                 });
                 
@@ -95,59 +95,57 @@
             }
         }
 
-        async function saveRedirect() {
-            const slug = document.getElementById('slug').value.trim();
-            let url = document.getElementById('url').value.trim();
-            
-            if (!slug || !url) {
-                showMessage('Fill both fields', 'error');
-                return;
-            }
-            
-            if (!url.startsWith('http')) url = 'https://' + url;
-            
-            try {
-                const response = await fetch(`${API_URL}/${slug}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Basic ${authToken}`
-                    },
-                    body: JSON.stringify({ url })
-                });
-                
-                if (response.ok) {
-                    showMessage(`Saved /${slug}`, 'success');
-                    document.getElementById('slug').value = '';
-                    document.getElementById('url').value = '';
-                    loadRedirects();
-                } else {
-                    showMessage('Save failed', 'error');
-                }
-            } catch (error) {
-                showMessage('Error saving redirect', 'error');
-            }
+   async function saveRedirect() {
+    const slug = document.getElementById('slug').value.trim();
+    let url = document.getElementById('url').value.trim();
+    
+    if (!slug || !url) {
+        showMessage('Fill both fields', 'error');
+        return;
+    }
+    
+    if (!url.startsWith('http')) url = 'https://' + url;
+    
+    try {
+        const response = await fetch(`${API_URL}/${slug}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ url })
+        });
+        
+        if (response.ok) {
+            showMessage(`Saved /${slug}`, 'success');
+            document.getElementById('slug').value = '';
+            document.getElementById('url').value = '';
+            loadRedirects();
+        } else {
+            showMessage('Save failed', 'error');
         }
+    } catch (error) {
+        showMessage('Error saving redirect', 'error');
+    }
+}
 
-        async function deleteRedirect(slug) {
-            if (!confirm(`Delete /${slug}?`)) return;
-            
-            try {
-                const response = await fetch(`${API_URL}/${slug}`, {
-                    method: 'DELETE',
-                    headers: { 'Authorization': `Basic ${authToken}` }
-                });
-                
-                if (response.ok) {
-                    showMessage(`Deleted /${slug}`, 'success');
-                    loadRedirects();
-                } else {
-                    showMessage('Delete failed', 'error');
-                }
-            } catch (error) {
-                showMessage('Error deleting', 'error');
-            }
+async function deleteRedirect(slug) {
+    if (!confirm(`Delete /${slug}?`)) return;
+    
+    try {
+        const response = await fetch(`${API_URL}/${slug}`, {
+            method: 'DELETE'
+        });
+        
+        if (response.ok) {
+            showMessage(`Deleted /${slug}`, 'success');
+            loadRedirects();
+        } else {
+            showMessage('Delete failed', 'error');
         }
+    } catch (error) {
+        showMessage('Error deleting', 'error');
+    }
+}
     </script>
 </body>
 </html>
